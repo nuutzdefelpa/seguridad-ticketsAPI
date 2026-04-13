@@ -187,6 +187,21 @@ export async function registerTicketRoutes(app: FastifyInstance) {
     return sendResponse(reply, 200, 'TICKETS_COMMENTS_LIST', { comments: data });
   });
 
+  app.get('/api/tickets/:ticketId/history', async (request: AuthenticatedRequest, reply: FastifyReply) => {
+    const { ticketId } = request.params as { ticketId: string };
+    const { data, error } = await adminClient
+      .from('ticket_history')
+      .select('id, ticket_id, actor_id, message, created_at')
+      .eq('ticket_id', ticketId)
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      return sendResponse(reply, 500, 'TICKETS_HISTORY_LIST_ERROR', { message: error.message });
+    }
+
+    return sendResponse(reply, 200, 'TICKETS_HISTORY_LIST', { history: data });
+  });
+
   app.post('/api/tickets/:ticketId/comments', async (request: AuthenticatedRequest, reply: FastifyReply) => {
     const { ticketId } = request.params as { ticketId: string };
     const body = request.body as { message: string };
